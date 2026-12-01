@@ -1,5 +1,76 @@
 # 202230124 이동교
 
+## 11월 25일 (수)
+
+# 강의 내용 정리
+
+### 페이지 77 — 3-7. 환경 변수 노출 예방
+- Next.js는 server-only 및 client-only 모듈 import를 내부적으로 처리하여, 모듈이 잘못된 환경에서 사용될 경우 더 명확한 오류 메시지를 제공합니다.
+- PM에서 제공하는 관련 패키지의 내용은 Next.js에서 사용되지 않습니다.
+- 또한 Next.js는 noUncheckedSideEffectImports 옵션이 활성화된 TypeScript 환경을 위해서, server-only 및 client-only에 대한 자체 타입 선언을 제공합니다.
+1. 데이터 가져오기 (Fetching Data)
+슬라이드 3 — 1-1. 서버 컴포넌트
+1-1. 서버 컴포넌트
+서버 컴포넌트에서 데이터를 fetch하는 방법은 두 가지가 있습니다.
+1. fetch API
+2. ORM 또는 데이터베이스
+1. fetch API 사용
+데이터를 가져오려면 fetch API를 사용하여 컴포넌트를 비동기식 함수로 변환하고 다음 fetch의 호출을 기다립니다. 예를 들어:
+~~~tsx
+// app/blog/page.tsx
+
+export default async function Page() {
+  const data = await fetch("https://api.vercel.app/blog");
+  const posts = await data.json();
+
+  return (
+    <ul>
+      {posts.map((post) => (
+        <li key={post.id}>{post.title}</li>
+      ))}
+    </ul>
+  );
+}
+~~~
+
+### 슬라이드 4 — 1. 데이터 가져오기 (Fetching Data)
+알아두면 좋은 정보
+- fetch 응답은 기본적으로 캐싱되지 않습니다.
+- 그러나 Next.js는 라우팅 페이지를 미리 렌더링하고, 성능 향상을 위해 출력은 캐싱됩니다.
+- 동적 렌더링을 사용하려면 { cache: 'no-store' } 옵션을 사용합니다. 
+- 개발 중에는 가시성과 디버깅을 개선하기 위해 fetch 호출을 기록할 수 있습니다. 
+뒤에서 자세히 살펴보겠지만 Next.js 15.1 이후부터 서버 컴포넌트에서 await 없이 fetch를 사용하게 되었습니다.
+
+### 슬라이드 6 — 1-2. 클라이언트 컴포넌트
+### 1-2. 클라이언트 컴포넌트
+클라이언트 컴포넌트에서 데이터를 fetch하는 방법은 두 가지가 있습니다.
+1. React의 use Hook
+2. SWR 또는 React 쿼리와 같은 통신 라이브러리
+1. use Hook을 사용한 스트리밍 데이터
+- React의 use Hook을 사용하여 서버에서 클라이언트로 데이터를 스트리밍합니다.
+- 서버 컴포넌트에서 데이터를 먼저 fetch하고, 그 결과(promise)를 클라이언트 컴포넌트에 prop으로 전달합니다.
+- 서버 컴포넌트는 async가 가능하기 때문에 await fetch()도 사용 가능합니다.
+- 하지만 클라이언트 컴포넌트에서는 async가 불가능하기 때문에 직접 fetch가 불가능합니다. (렌더링 중 fetch 금지)
+- 이런 이유 때문에 서버에서 fetch한 결과를 prop으로 넘기고, 클라이언트에서는 use(promise)를 써서 데이터를 가져옵니다.
+
+## 페이지 73 — 환경 변수 노출 예방
+
+JavaScript 모듈은 서버 및 클라이언트 컴포넌트에서 함께 사용될 수 있습니다. 따라서 서버 전용 코드가 클라이언트로 포함되지 않도록 주의해야 합니다.
+
+예를 들어 다음 코드에는 API 키가 포함되어 있습니다.
+
+```ts
+// lib/data.ts
+export async function getData() {
+  const res = await fetch("https://external-service.com/data", {
+    headers: {
+      authorization: process.env.API_KEY,
+    },
+  });
+
+  return res.json();
+}
+
 ## 11월 18일 (수) 
 
 ## 3-6. 외부(서드 파티) Component
